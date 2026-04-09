@@ -1,0 +1,28 @@
+# Transkript konverzacije - Testiranje softvera
+
+**Korisnik:**
+Kompanija za prodaju IT opreme putem poste naplacuje postarinu i pakovanje 195 ako je porudbina vrednosti do 1500, 295 ako je vrednost porudbine preko 1500 a manje od 5000, i ne naplacuje postarinu i pakovanje ako je porudbina vrednosti vece od 5000. Definisi mi validne i nevalidne klase ekvivalnecije, njihove predstavnike i ocekivane izlaze. Neka svaka kolona bude jedna klasa, a ulazi, izlazi i predstavnici redovi.
+
+---
+
+**Gemini:**
+Za testiranje ovog scenarija koristićemo **metodu ekvivalentnih particija**. Cilj je podeliti ulazne vrednosti u grupe (klase) za koje se očekuje da se sistem ponaša isto, čime smanjujemo broj testova bez gubljenja efikasnosti.
+
+Na osnovu vaših specifikacija, imamo sledeće klase:
+
+### Tabela klasa ekvivalencije za cenu poštarine
+
+| Kategorija | Klasa 1 (Validna) | Klasa 2 (Validna) | Klasa 3 (Validna) | Klasa 4 (Nevalidna) | Klasa 5 (Nevalidna) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Opis klase** | Porudžbina do 1500 | Porudžbina 1501 - 5000 | Porudžbina preko 5000 | Negativne vrednosti | Nenumerički unos |
+| **Granice** | $0 \le x \le 1500$ | $1500 < x \le 5000$ | $x > 5000$ | $x < 0$ | Nije broj (npr. tekst) |
+| **Predstavnik** | 1000 | 3000 | 6500 | -500 | "ABC" |
+| **Očekivani izlaz** | **195** | **295** | **0** | **Greška** | **Greška** |
+
+---
+
+### Ključne napomene za testiranje:
+
+* **Granice:** Obratite pažnju na vrednosti **1500** i **5000**. Prema vašem opisu, 1500 spada u prvu grupu (do 1500), dok vrednosti strogo veće od 5000 (npr. 5000.01) donose besplatnu poštarinu.
+* **Granične vrednosti (Boundary Value Analysis):** Iako ste tražili klase ekvivalencije, u praksi biste uvek testirali i same granice: **0, 1500, 1501, 5000, 5001**.
+* **Nevalidne klase:** Klase 4 i 5 su ključne za proveru otpornosti (robustness) sistema. One osiguravaju da sistem ne "pukne" ako korisnik unese nemoguću cifru ili tekst.
